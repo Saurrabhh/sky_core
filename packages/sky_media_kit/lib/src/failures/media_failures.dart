@@ -92,12 +92,6 @@ class FileSizeExceededFailure extends MediaPickerFailure {
   /// The maximum permitted file size.
   final FileSize? maxFileSize;
 
-  /// Backward-compatible alias for the actual size in bytes.
-  int? get actualSizeBytes => actualFileSize?.bytes;
-
-  /// Backward-compatible alias for the maximum size in bytes.
-  int? get maxSizeBytes => maxFileSize?.bytes;
-
   @override
   List<Object?> get props => [...super.props, actualFileSize, maxFileSize];
 }
