@@ -76,8 +76,8 @@ result.fold(
       print('Permission denied for $permission. Please grant access in settings.'),
     MediaPickerCancelledFailure() =>
       print('User cancelled camera capture.'),
-    FileSizeExceededFailure(:final actualSizeBytes, :final maxFileSize) =>
-      print('Image too large ($actualSizeBytes > ${maxFileSize?.bytes} bytes).'),
+    FileSizeExceededFailure(:final actualFileSize, :final maxFileSize) =>
+      print('Image too large (${actualFileSize?.bytes} > ${maxFileSize?.bytes} bytes).'),
     CameraCaptureFailure(:final message) =>
       print('Camera capture failed: $message'),
     InvalidFileTypeFailure() =>
@@ -111,8 +111,8 @@ result.fold(
       print('Invalid file type: $actualMimeType. Allowed: $allowedFileTypes'),
     MediaPickerCancelledFailure() =>
       print('File selection cancelled.'),
-    FileSizeExceededFailure(:final actualSizeBytes) =>
-      print('File size exceeded: $actualSizeBytes bytes.'),
+    FileSizeExceededFailure(:final actualFileSize) =>
+      print('File size exceeded: ${actualFileSize?.bytes} bytes.'),
     CameraCaptureFailure() =>
       print('Camera error.'),
     UnknownMediaFailure(:final message) =>

@@ -52,7 +52,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
                     'Selected image (${_formatBytesToMb(length)} MB) '
                     'exceeds the maximum allowed size of '
                     '${_formatBytesToMb(maxFileSize.bytes)} MB.',
-                actualSizeBytes: length,
+                actualFileSize: FileSize(length),
                 maxFileSize: maxFileSize,
               ),
             );
@@ -259,7 +259,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
                   '(${_formatBytesToMb(length)} MB) exceeds the '
                   'maximum allowed size of '
                   '${_formatBytesToMb(maxFileSize.bytes)} MB.',
-              actualSizeBytes: length,
+              actualFileSize: FileSize(length),
               maxFileSize: maxFileSize,
             ),
           );

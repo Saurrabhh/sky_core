@@ -26,7 +26,7 @@ sealed class MediaPickerFailure extends Failure {
   /// {@macro file_size_exceeded_failure}
   const factory MediaPickerFailure.sizeExceeded({
     required String message,
-    int? actualSizeBytes,
+    FileSize? actualFileSize,
     FileSize? maxFileSize,
     String? code,
   }) = FileSizeExceededFailure._;
@@ -81,26 +81,25 @@ class FileSizeExceededFailure extends MediaPickerFailure {
   /// {@macro file_size_exceeded_failure}
   const FileSizeExceededFailure._({
     required super.message,
-    this.actualSizeBytes,
+    this.actualFileSize,
     this.maxFileSize,
     super.code,
   });
 
-  /// The actual size of the file in bytes, if known.
-  final int? actualSizeBytes;
+  /// The actual size of the file as [FileSize], if known.
+  final FileSize? actualFileSize;
 
   /// The maximum permitted file size.
   final FileSize? maxFileSize;
 
-  /// The actual size of the file as [FileSize], if known.
-  FileSize? get actualFileSize =>
-      actualSizeBytes != null ? FileSize(actualSizeBytes!) : null;
+  /// Backward-compatible alias for the actual size in bytes.
+  int? get actualSizeBytes => actualFileSize?.bytes;
 
   /// Backward-compatible alias for the maximum size in bytes.
   int? get maxSizeBytes => maxFileSize?.bytes;
 
   @override
-  List<Object?> get props => [...super.props, actualSizeBytes, maxFileSize];
+  List<Object?> get props => [...super.props, actualFileSize, maxFileSize];
 }
 
 /// {@template invalid_file_type_failure}
