@@ -67,7 +67,7 @@ final mediaPickerService = MediaPickerServiceImpl();
 final Either<MediaPickerFailure, XFile> result =
     await mediaPickerService.pickImage(
   source: ImageSource.camera,
-  maxSizeBytes: 5 * 1024 * 1024,
+  maxFileSize: const FileSize.mb(5),
 );
 
 result.fold(
@@ -76,8 +76,8 @@ result.fold(
       print('Permission denied for $permission. Please grant access in settings.'),
     MediaPickerCancelledFailure() =>
       print('User cancelled camera capture.'),
-    FileSizeExceededFailure(:final actualSizeBytes, :final maxSizeBytes) =>
-      print('Image too large ($actualSizeBytes > $maxSizeBytes bytes).'),
+    FileSizeExceededFailure(:final actualFileSize, :final maxFileSize) =>
+      print('Image too large (${actualFileSize?.bytes} > ${maxFileSize?.bytes} bytes).'),
     CameraCaptureFailure(:final message) =>
       print('Camera capture failed: $message'),
     InvalidFileTypeFailure() =>
@@ -100,7 +100,7 @@ final mediaPickerService = MediaPickerServiceImpl();
 final Either<MediaPickerFailure, XFile> result =
     await mediaPickerService.pickFile(
   allowedFileTypes: [MimeType.pdf, MimeType.doc],
-  maxSizeBytes: 10 * 1024 * 1024, // 10 MB limit
+  maxFileSize: const FileSize.mb(10), // 10 MB limit
 );
 
 result.fold(
@@ -111,8 +111,8 @@ result.fold(
       print('Invalid file type: $actualMimeType. Allowed: $allowedFileTypes'),
     MediaPickerCancelledFailure() =>
       print('File selection cancelled.'),
-    FileSizeExceededFailure(:final actualSizeBytes) =>
-      print('File size exceeded: $actualSizeBytes bytes.'),
+    FileSizeExceededFailure(:final actualFileSize) =>
+      print('File size exceeded: ${actualFileSize?.bytes} bytes.'),
     CameraCaptureFailure() =>
       print('Camera error.'),
     UnknownMediaFailure(:final message) =>

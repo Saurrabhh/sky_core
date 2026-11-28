@@ -1,4 +1,5 @@
 import 'package:sky_architecture/sky_architecture.dart';
+import 'package:sky_media_kit/src/pickers/file_size.dart';
 import 'package:sky_media_kit/src/pickers/mime_type.dart';
 
 // =============================================================================
@@ -25,8 +26,8 @@ sealed class MediaPickerFailure extends Failure {
   /// {@macro file_size_exceeded_failure}
   const factory MediaPickerFailure.sizeExceeded({
     required String message,
-    int? actualSizeBytes,
-    int? maxSizeBytes,
+    FileSize? actualFileSize,
+    FileSize? maxFileSize,
     String? code,
   }) = FileSizeExceededFailure._;
 
@@ -80,19 +81,19 @@ class FileSizeExceededFailure extends MediaPickerFailure {
   /// {@macro file_size_exceeded_failure}
   const FileSizeExceededFailure._({
     required super.message,
-    this.actualSizeBytes,
-    this.maxSizeBytes,
+    this.actualFileSize,
+    this.maxFileSize,
     super.code,
   });
 
-  /// The actual size of the file in bytes, if known.
-  final int? actualSizeBytes;
+  /// The actual size of the file as [FileSize], if known.
+  final FileSize? actualFileSize;
 
-  /// The maximum permitted size in bytes.
-  final int? maxSizeBytes;
+  /// The maximum permitted file size.
+  final FileSize? maxFileSize;
 
   @override
-  List<Object?> get props => [...super.props, actualSizeBytes, maxSizeBytes];
+  List<Object?> get props => [...super.props, actualFileSize, maxFileSize];
 }
 
 /// {@template invalid_file_type_failure}

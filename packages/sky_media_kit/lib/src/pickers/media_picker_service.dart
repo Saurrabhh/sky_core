@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_media_kit/src/failures/media_failures.dart';
+import 'package:sky_media_kit/src/pickers/file_size.dart';
 import 'package:sky_media_kit/src/pickers/mime_type.dart';
 
 /// Convenient type alias for asynchronous operations that return either a
@@ -17,8 +18,8 @@ abstract interface class MediaPickerService {
   ///
   /// Defaults to [ImageSource.camera].
   /// Optionally restricts dimensions with [maxWidth] and [maxHeight], image
-  /// encoding quality with [imageQuality], and maximum file size in bytes with
-  /// [maxSizeBytes].
+  /// encoding quality with [imageQuality], and maximum file size with
+  /// [maxFileSize].
   ///
   /// Returns an [XFile] on success, or a [MediaPickerFailure] if the selection
   /// was cancelled or an error occurred.
@@ -27,30 +28,30 @@ abstract interface class MediaPickerService {
     double? maxWidth,
     double? maxHeight,
     int? imageQuality,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   });
 
   /// Picks a single file from the device filesystem.
   ///
   /// Optionally filters by [allowedFileTypes] and restricts the maximum size
-  /// with [maxSizeBytes].
+  /// with [maxFileSize].
   ///
   /// Returns an [XFile] on success, or a [MediaPickerFailure] if the selection
   /// was cancelled or an error occurred.
   FutureEitherMediaPicker<XFile> pickFile({
     List<MimeType>? allowedFileTypes,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   });
 
   /// Picks multiple files concurrently from the device filesystem.
   ///
   /// Optionally filters by [allowedFileTypes] and restricts the maximum size
-  /// per file with [maxSizeBytes].
+  /// per file with [maxFileSize].
   ///
   /// Returns a list of [XFile]s on success, or a [MediaPickerFailure] if the
   /// selection was cancelled or an error occurred.
   FutureEitherMediaPicker<List<XFile>> pickMultipleFiles({
     List<MimeType>? allowedFileTypes,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   });
 }

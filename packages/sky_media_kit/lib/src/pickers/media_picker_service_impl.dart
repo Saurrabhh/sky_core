@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_media_kit/src/failures/media_failures.dart';
+import 'package:sky_media_kit/src/pickers/file_size.dart';
 import 'package:sky_media_kit/src/pickers/media_picker_service.dart';
 import 'package:sky_media_kit/src/pickers/mime_type.dart';
 
@@ -25,7 +26,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
     double? maxWidth,
     double? maxHeight,
     int? imageQuality,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   }) async {
     try {
       final file = await _picker.pickImage(
@@ -41,18 +42,18 @@ class MediaPickerServiceImpl implements MediaPickerService {
         );
       }
 
-      if (maxSizeBytes != null) {
+      if (maxFileSize != null) {
         try {
           final length = await file.length();
-          if (length > maxSizeBytes) {
+          if (length > maxFileSize.bytes) {
             return Left(
               MediaPickerFailure.sizeExceeded(
                 message:
                     'Selected image (${_formatBytesToMb(length)} MB) '
                     'exceeds the maximum allowed size of '
-                    '${_formatBytesToMb(maxSizeBytes)} MB.',
-                actualSizeBytes: length,
-                maxSizeBytes: maxSizeBytes,
+                    '${_formatBytesToMb(maxFileSize.bytes)} MB.',
+                actualFileSize: FileSize.bytes(length),
+                maxFileSize: maxFileSize,
               ),
             );
           }
@@ -101,7 +102,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
   @override
   FutureEitherMediaPicker<XFile> pickFile({
     List<MimeType>? allowedFileTypes,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   }) async {
     try {
       final extensions = allowedFileTypes?.map((e) => e.fileType).toList();
@@ -121,7 +122,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
       return _validateFile(
         file,
         allowedTypes: allowedFileTypes?.toSet(),
-        maxSizeBytes: maxSizeBytes,
+        maxFileSize: maxFileSize,
       );
     } on PlatformException catch (e) {
       return _handlePlatformException(
@@ -154,7 +155,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
   @override
   FutureEitherMediaPicker<List<XFile>> pickMultipleFiles({
     List<MimeType>? allowedFileTypes,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   }) async {
     try {
       final extensions = allowedFileTypes?.map((e) => e.fileType).toList();
@@ -178,7 +179,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
         final validationResult = await _validateFile(
           file,
           allowedTypes: allowedTypesSet,
-          maxSizeBytes: maxSizeBytes,
+          maxFileSize: maxFileSize,
         );
 
         switch (validationResult) {
@@ -221,7 +222,7 @@ class MediaPickerServiceImpl implements MediaPickerService {
   FutureEitherMediaPicker<XFile> _validateFile(
     PlatformFile file, {
     Set<MimeType>? allowedTypes,
-    int? maxSizeBytes,
+    FileSize? maxFileSize,
   }) async {
     if (allowedTypes != null && allowedTypes.isNotEmpty) {
       final actualMimeType =
@@ -247,19 +248,19 @@ class MediaPickerServiceImpl implements MediaPickerService {
 
     final xFile = file.xFile;
 
-    if (maxSizeBytes != null) {
+    if (maxFileSize != null) {
       try {
         final length = await xFile.length();
-        if (length > maxSizeBytes) {
+        if (length > maxFileSize.bytes) {
           return Left(
             MediaPickerFailure.sizeExceeded(
               message:
                   'Selected file "${file.name}" '
                   '(${_formatBytesToMb(length)} MB) exceeds the '
                   'maximum allowed size of '
-                  '${_formatBytesToMb(maxSizeBytes)} MB.',
-              actualSizeBytes: length,
-              maxSizeBytes: maxSizeBytes,
+                  '${_formatBytesToMb(maxFileSize.bytes)} MB.',
+              actualFileSize: FileSize.bytes(length),
+              maxFileSize: maxFileSize,
             ),
           );
         }
