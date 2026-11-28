@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-11-29
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`sky_media_kit` - `v0.1.2`](#sky_media_kit---v012)
+
+---
+
+#### `sky_media_kit` - `v0.1.2`
+
+ - **FEAT**(sky_media_kit): file size added (#7).
+
+
 ## 2026-11-07
 
 ### Changes
