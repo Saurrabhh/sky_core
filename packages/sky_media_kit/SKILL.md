@@ -21,7 +21,7 @@ This package provides interfaces and wrappers for device media operations (camer
 * Services return specific sealed failure hierarchies defined in `src/failures/media_failures.dart`. Instantiate failures using the base sealed class's named factory constructors (subclass constructors are private):
   - `MediaPickerFailure` (sealed):
     - `MediaPickerFailure.cancelled()` (`MediaPickerCancelledFailure`): Returned when a user dismisses a picker or does not select a file/image.
-    - `MediaPickerFailure.sizeExceeded()` (`FileSizeExceededFailure`): Returned when a selected file exceeds `maxSizeBytes`.
+    - `MediaPickerFailure.sizeExceeded()` (`FileSizeExceededFailure`): Returned when a selected file exceeds `maxFileSize`.
     - `MediaPickerFailure.invalidType()` (`InvalidFileTypeFailure`): Returned when a selected file's type is not in `allowedFileTypes`.
     - `MediaPickerFailure.permissionDenied()` (`MediaPermissionDeniedFailure`): Returned when camera, gallery, or storage permissions are denied.
     - `MediaPickerFailure.cameraCapture()` (`CameraCaptureFailure`): Returned on camera device or capture initialization errors.
@@ -44,4 +44,4 @@ This package provides interfaces and wrappers for device media operations (camer
 * Always filter file picking options using the `MimeType` enum instead of raw strings.
 * Convert input file names/paths to `MimeType` using `MimeType.fromFileNameOrPath()` or `MimeType.fromExtension()`.
 * Compare against `Set<MimeType>` directly via `allowedFileTypes` rather than raw string sets. Return `InvalidFileTypeFailure` if a mismatch is detected.
-* Support `maxSizeBytes` filtering on pickers, returning `FileSizeExceededFailure` if a file is too large.
+* Support `maxFileSize` filtering on pickers using `FileSize`, returning `FileSizeExceededFailure` if a file is too large.
