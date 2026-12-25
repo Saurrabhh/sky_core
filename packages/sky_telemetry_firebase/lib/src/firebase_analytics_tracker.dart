@@ -18,7 +18,7 @@ class FirebaseAnalyticsTracker implements AppAnalytics {
   }) {
     return analytics.logEvent(
       name: name,
-      parameters: parameters,
+      parameters: _sanitizeParameters(parameters),
     );
   }
 
@@ -37,8 +37,31 @@ class FirebaseAnalyticsTracker implements AppAnalytics {
     }
     return analytics.logEvent(
       name: 'screen_view',
-      parameters: params,
+      parameters: _sanitizeParameters(params),
     );
+  }
+
+  Map<String, Object>? _sanitizeParameters(Map<String, dynamic>? parameters) {
+    if (parameters == null || parameters.isEmpty) {
+      return null;
+    }
+    final sanitized = <String, Object>{};
+    for (final entry in parameters.entries) {
+      final value = entry.value;
+      switch (value) {
+        case null:
+          break;
+        case final String text:
+          sanitized[entry.key] = text;
+        case final num number:
+          sanitized[entry.key] = number;
+        case final bool flag:
+          sanitized[entry.key] = flag ? 1 : 0;
+        case final Object other:
+          sanitized[entry.key] = other.toString();
+      }
+    }
+    return sanitized.isEmpty ? null : sanitized;
   }
 
   @override
