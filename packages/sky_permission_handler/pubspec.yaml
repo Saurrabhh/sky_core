@@ -1,0 +1,15 @@
+name: sky_permission_handler
+description: Generic runtime permission handling wrapper around permission_handler with Clean Architecture contracts, failure mapping, and rationale flow.
+version: 0.1.0
+repository: https://github.com/Saurrabhh/sky_core/tree/master/packages/sky_permission_handler
+resolution: workspace
+
+environment:
+  sdk: '^3.12.0'
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  permission_handler: ^13.0.2
+  sky_architecture: ^1.7.2
