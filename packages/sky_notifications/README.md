@@ -7,7 +7,7 @@ Reusable push and local notification package for Sky Core applications, pairing 
 * **Decoupled Contracts:** `PushNotificationService` and `LocalNotificationService` keep domain/BLoC layers independent of Firebase/local plugin types.
 * **Foreground & Background Handling:** Automatically displays Android foreground heads-up notifications via `LocalNotificationService` when `showForegroundNotifications` is `true`, while relying on APNs foreground presentation on Apple platforms to prevent duplicate banners.
 * **Cold-Launch & Tap Routing:** Normalizes FCM background taps, foreground local notification taps (`onMessageOpenedApp`), and terminated cold launches (`getInitialMessage()`).
-* **Permission Integration:** Delegates notification permission checks and requests to `PermissionService` (`sky_permission_handler`) and synchronizes Apple `FirebaseMessaging.requestPermission` settings.
+* **Permission Integration:** Delegates notification permission requests to `PermissionHandler` (`sky_permission_handler`) and synchronizes Apple `FirebaseMessaging.requestPermission` settings.
 * **Sealed Failure Hierarchy:** Exhaustive `NotificationFailure` variants (`NotificationPermissionDeniedFailure`, `NotificationTokenUnavailableFailure`, `NotificationInitializationFailure`, `NotificationShowLocalFailure`, `NotificationTopicSubscriptionFailure`, `UnknownNotificationFailure`).
 
 ## Installation
@@ -42,10 +42,10 @@ dependencies:
 import 'package:sky_notifications/sky_notifications.dart';
 import 'package:sky_permission_handler/sky_permission_handler.dart';
 
-final permissionService = const PermissionServiceImpl();
+const permissionHandler = PermissionHandler();
 final localService = LocalNotificationServiceImpl();
 final pushService = FirebasePushNotificationService(
-  permissionService: permissionService,
+  permissionHandler: permissionHandler,
   localNotificationService: localService,
 );
 

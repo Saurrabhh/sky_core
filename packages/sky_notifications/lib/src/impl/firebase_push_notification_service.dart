@@ -15,17 +15,17 @@ import 'package:sky_permission_handler/sky_permission_handler.dart';
 /// {@template firebase_push_notification_service}
 /// Implementation of [PushNotificationService] backed by Firebase Cloud
 /// Messaging, [LocalNotificationService] (for Android foreground heads-up
-/// display), and [PermissionService].
+/// display), and [PermissionHandler].
 /// {@endtemplate}
 class FirebasePushNotificationService implements PushNotificationService {
   /// {@macro firebase_push_notification_service}
   FirebasePushNotificationService({
-    required this._permissionService,
+    this._permissionHandler = const PermissionHandler(),
     FirebaseMessaging? messaging,
     this._localNotificationService,
   }) : _messaging = messaging ?? FirebaseMessaging.instance;
 
-  final PermissionService _permissionService;
+  final PermissionHandler _permissionHandler;
   final FirebaseMessaging _messaging;
   final LocalNotificationService? _localNotificationService;
 
@@ -130,15 +130,23 @@ class FirebasePushNotificationService implements PushNotificationService {
 
   @override
   FutureEitherFailure<PermissionStatus> requestPermission() async {
-    final permissionResult = await _permissionService.request(
-      Permission.notification,
-    );
     final PermissionStatus status;
-    switch (permissionResult) {
-      case Left(:final value):
-        return Left(value);
-      case Right(:final value):
-        status = value;
+    try {
+      status = await _permissionHandler.request(Permission.notification);
+    } on PlatformException catch (e) {
+      return Left(
+        NotificationFailure.permissionDenied(
+          message:
+              e.message ?? 'Platform error requesting notification permission.',
+          code: e.code,
+        ),
+      );
+    } on Exception catch (e) {
+      return Left(
+        NotificationFailure.unknown(
+          message: 'Unexpected error requesting notification permission: $e',
+        ),
+      );
     }
 
     if (_isApplePlatform) {
@@ -174,8 +182,25 @@ class FirebasePushNotificationService implements PushNotificationService {
   }
 
   @override
-  FutureEitherFailure<PermissionStatus> getPermissionStatus() =>
-      _permissionService.check(Permission.notification);
+  FutureEitherFailure<PermissionStatus> getPermissionStatus() async {
+    try {
+      return Right(await Permission.notification.status);
+    } on PlatformException catch (e) {
+      return Left(
+        NotificationFailure.unknown(
+          message:
+              e.message ?? 'Platform error checking notification permission.',
+          code: e.code,
+        ),
+      );
+    } on Exception catch (e) {
+      return Left(
+        NotificationFailure.unknown(
+          message: 'Unexpected error checking notification permission: $e',
+        ),
+      );
+    }
+  }
 
   @override
   FutureEitherFailure<String?> getToken() async {
