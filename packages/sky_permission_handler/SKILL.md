@@ -18,10 +18,9 @@ This package wraps `permission_handler` behind `sky_architecture` Clean Architec
 * Do not call `Permission.*.request()` or `openAppSettings()` directly outside `PermissionServiceImpl`.
 
 ### 3. Rationale & Permanently-Denied Flow
-* Prefer `permissionService.requestWithRationale(...)` (or `requestOrFail(...)`) when triggering user-facing permission prompts so rationale dialogs (`onShowRationale`) and settings redirects (`onOpenSettingsPrompt`) stay consistent while keeping UI decoupled.
-* By default (`forceRationale: false`), `onShowRationale` only runs when `shouldShowRationale(permission)` is `true` (Android post-denial). Pass `forceRationale: true` when showing an intentional soft pre-prompt before the first OS request (recommended for iOS).
+* Check `permissionService.check(permission)` before prompting, and use `permissionService.shouldShowRationale(permission)` when deciding whether to display an app-specific rationale dialog before calling `permissionService.request(permission)`.
+* When `status.isPermanentlyDenied` (or Android OS cannot re-prompt), direct users via `permissionService.openSettings()`.
 * Re-check status via `permissionService.check(...)` or `permissionService.isGranted(...)` on `AppLifecycleState.resumed` after sending users to OS settings.
 
 ### 4. Failure Handling
 * `PermissionService` returns `FutureEitherFailure<T>` (`Either<Failure, T>`) and converts `PlatformException` / unexpected exceptions into `PermissionFailure` (`PermissionPlatformFailure`, `UnknownPermissionFailure`).
-* Use `permissionService.requestOrFail(...)` when domain/BLoC code wants non-granted statuses (`denied`, `permanentlyDenied`, `restricted`) mapped automatically into `Left(PermissionFailure.*)`.

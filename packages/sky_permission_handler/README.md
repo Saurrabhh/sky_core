@@ -7,7 +7,7 @@ Generic runtime permission handling package for Sky Core applications, wrapping 
 * **Abstracted Service Contract:** `PermissionService` + `PermissionServiceImpl` for checking, requesting, batch-requesting permissions, and opening OS app settings.
 * **Direct `permission_handler` Types:** Re-exports `Permission`, `PermissionStatus`, and `PermissionStatusGetters` so apps avoid mirror enum boilerplate and do not need a direct `permission_handler` dependency.
 * **Domain Failure Hierarchy:** Sealed `PermissionFailure` hierarchy (`PermissionDeniedFailure`, `PermissionPermanentlyDeniedFailure`, `PermissionRestrictedFailure`, `PermissionPlatformFailure`, `UnknownPermissionFailure`).
-* **UI-Agnostic Rationale Flow:** `requestWithRationale` and `requestOrFail` extensions on `PermissionService` handle check -> `shouldShowRationale` (or `forceRationale`) -> OS request -> permanently-denied settings callback without coupling to any UI library.
+* **Rationale & Settings Helpers:** `shouldShowRationale(permission)` and `openSettings()` on `PermissionService` allow app BLoCs/coordinators to drive custom UI rationale dialogs and settings redirects directly.
 
 ## Installation
 
@@ -29,17 +29,15 @@ import 'package:sky_permission_handler/sky_permission_handler.dart';
 
 final PermissionService permissionService = const PermissionServiceImpl();
 
-final result = await permissionService.requestWithRationale(
-  Permission.notification,
-  onShowRationale: () async => true, // Show app rationale dialog
-  onOpenSettingsPrompt: () async => true, // Prompt user to open OS settings
-);
+final result = await permissionService.request(Permission.notification);
 
 result.fold(
   (failure) => print('Permission error: ${failure.message}'),
-  (status) {
+  (status) async {
     if (status.isGranted || status.isProvisional) {
       print('Notifications enabled');
+    } else if (status.isPermanentlyDenied) {
+      await permissionService.openSettings();
     }
   },
 );
