@@ -1,10 +1,2 @@
-/// Generic runtime permission handling contracts and failures wrapping
-/// `permission_handler`.
-library;
-
-export 'package:permission_handler/permission_handler.dart'
-    show Permission, PermissionStatus, PermissionStatusGetters;
-
-export 'package:sky_permission_handler/src/failures/permission_failure.dart';
-export 'package:sky_permission_handler/src/services/permission_service.dart';
-export 'package:sky_permission_handler/src/services/permission_service_impl.dart';
+export 'package:permission_handler/permission_handler.dart';
+export 'package:sky_permission_handler/src/permission_handler.dart';

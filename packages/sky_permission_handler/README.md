@@ -1,13 +1,11 @@
 # sky_permission_handler
 
-Generic runtime permission handling package for Sky Core applications, wrapping [`permission_handler`](https://pub.dev/packages/permission_handler) behind Clean Architecture contracts and `Either<Failure, T>` error handling.
+Generic runtime permission handling package for Sky Core applications, wrapping [`permission_handler`](https://pub.dev/packages/permission_handler) and re-exporting its permission types directly.
 
 ## Features
 
-* **Abstracted Service Contract:** `PermissionService` + `PermissionServiceImpl` for checking, requesting, batch-requesting permissions, and opening OS app settings.
-* **Direct `permission_handler` Types:** Re-exports `Permission`, `PermissionStatus`, and `PermissionStatusGetters` so apps avoid mirror enum boilerplate and do not need a direct `permission_handler` dependency.
-* **Domain Failure Hierarchy:** Sealed `PermissionFailure` hierarchy (`PermissionDeniedFailure`, `PermissionPermanentlyDeniedFailure`, `PermissionRestrictedFailure`, `PermissionPlatformFailure`, `UnknownPermissionFailure`).
-* **Rationale & Settings Helpers:** `shouldShowRationale(permission)` and `openSettings()` on `PermissionService` allow app BLoCs/coordinators to drive custom UI rationale dialogs and settings redirects directly.
+* **Focused Wrapper (`PermissionHandler`):** Provides `request(Permission)` (handling all `PermissionStatus` outcomes cleanly) and `openSettings()`.
+* **Full `permission_handler` Re-export:** Re-exports `package:permission_handler/permission_handler.dart` so apps get `Permission`, `PermissionStatus`, getters, and status checks without adding a separate `permission_handler` dependency.
 
 ## Installation
 
@@ -27,18 +25,13 @@ Configure native permissions for each permission your app requests:
 ```dart
 import 'package:sky_permission_handler/sky_permission_handler.dart';
 
-final PermissionService permissionService = const PermissionServiceImpl();
+const permissionHandler = PermissionHandler();
 
-final result = await permissionService.request(Permission.notification);
+final status = await permissionHandler.request(Permission.notification);
 
-result.fold(
-  (failure) => print('Permission error: ${failure.message}'),
-  (status) async {
-    if (status.isGranted || status.isProvisional) {
-      print('Notifications enabled');
-    } else if (status.isPermanentlyDenied) {
-      await permissionService.openSettings();
-    }
-  },
-);
+if (status.isGranted || status.isProvisional) {
+  print('Notifications enabled');
+} else if (status.isPermanentlyDenied) {
+  await permissionHandler.openSettings();
+}
 ```

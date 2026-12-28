@@ -5,22 +5,15 @@ description: Guidelines on using sky_permission_handler for runtime OS permissio
 
 # sky_permission_handler Guidelines
 
-This package wraps `permission_handler` behind `sky_architecture` Clean Architecture contracts (`PermissionService` + `PermissionServiceImpl`) and `Either<Failure, T>` results.
+This package wraps `permission_handler` via `PermissionHandler` and re-exports `package:permission_handler/permission_handler.dart`.
 
 ## Guidelines & Checklists
 
 ### 1. Re-exported `permission_handler` Types
-* Always import `package:sky_permission_handler/sky_permission_handler.dart` instead of adding `permission_handler` directly to app `pubspec.yaml`.
-* The barrel file re-exports `Permission`, `PermissionStatus`, and `PermissionStatusGetters` (import `package:sky_architecture/sky_architecture.dart` separately when needed).
+* Import `package:sky_permission_handler/sky_permission_handler.dart` instead of adding `permission_handler` directly to app `pubspec.yaml`.
+* `Permission`, `PermissionStatus`, `PermissionStatusGetters`, and `PermissionActions` are all available directly from the barrel export.
 
-### 2. Service Interface & DI Binding
-* Always depend on `PermissionService` in repositories, use cases, and coordinators; bind `const PermissionServiceImpl()` in your DI module (e.g., `@lazySingleton`).
-* Do not call `Permission.*.request()` or `openAppSettings()` directly outside `PermissionServiceImpl`.
-
-### 3. Rationale & Permanently-Denied Flow
-* Check `permissionService.check(permission)` before prompting, and use `permissionService.shouldShowRationale(permission)` when deciding whether to display an app-specific rationale dialog before calling `permissionService.request(permission)`.
-* When `status.isPermanentlyDenied` (or Android OS cannot re-prompt), direct users via `permissionService.openSettings()`.
-* Re-check status via `permissionService.check(...)` or `permissionService.isGranted(...)` on `AppLifecycleState.resumed` after sending users to OS settings.
-
-### 4. Failure Handling
-* `PermissionService` returns `FutureEitherFailure<T>` (`Either<Failure, T>`) and converts `PlatformException` / unexpected exceptions into `PermissionFailure` (`PermissionPlatformFailure`, `UnknownPermissionFailure`).
+### 2. Using `PermissionHandler`
+* Bind or instantiate `const PermissionHandler()` and use `request(permission)` and `openSettings()`.
+* `request(permission)` handles all `PermissionStatus` variants cleanly and only triggers the OS prompt when the status is `PermissionStatus.denied`.
+* Use `permission.status`, `permission.isGranted`, and `permission.shouldShowRequestRationale` directly when building custom UI rationale prompts or refreshing state on `AppLifecycleState.resumed`.
