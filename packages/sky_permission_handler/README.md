@@ -31,7 +31,5 @@ final status = await permissionHandler.request(Permission.notification);
 
 if (status.isGranted || status.isProvisional) {
   print('Notifications enabled');
-} else if (status.isPermanentlyDenied) {
-  await permissionHandler.openSettings();
 }
 ```

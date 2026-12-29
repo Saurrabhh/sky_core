@@ -15,5 +15,5 @@ This package wraps `permission_handler` via `PermissionHandler` and re-exports `
 
 ### 2. Using `PermissionHandler`
 * Bind or instantiate `const PermissionHandler()` and use `request(permission)` and `openSettings()`.
-* `request(permission)` handles all `PermissionStatus` variants cleanly and only triggers the OS prompt when the status is `PermissionStatus.denied`.
+* `request(permission)` handles all `PermissionStatus` variants cleanly, triggers the OS prompt only when `PermissionStatus.denied`, and calls `openSettings()` automatically when resolved status is `PermissionStatus.permanentlyDenied`.
 * Use `permission.status`, `permission.isGranted`, and `permission.shouldShowRequestRationale` directly when building custom UI rationale prompts or refreshing state on `AppLifecycleState.resumed`.
