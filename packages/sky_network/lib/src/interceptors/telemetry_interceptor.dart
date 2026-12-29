@@ -43,7 +43,7 @@ class TelemetryInterceptor extends Interceptor {
         parameters: {
           'method': response.requestOptions.method,
           'path': path,
-          'statusCode': response.statusCode,
+          'statusCode': ?response.statusCode,
           'latencyMs': durationMs,
           'requestSizeBytes': requestSize,
           'responseSizeBytes': responseSize,
