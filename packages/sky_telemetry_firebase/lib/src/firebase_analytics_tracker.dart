@@ -14,7 +14,7 @@ class FirebaseAnalyticsTracker implements AppAnalytics {
   @override
   Future<void> trackEvent(
     String name, {
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) {
     return analytics.logEvent(
       name: name,
@@ -26,15 +26,13 @@ class FirebaseAnalyticsTracker implements AppAnalytics {
   Future<void> trackScreen(
     String name, {
     String? screenClass,
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) {
-    final params = <String, dynamic>{
+    final params = <String, Object>{
       'screen_name': name,
+      'screen_class': ?screenClass,
       ...?parameters,
     };
-    if (screenClass != null) {
-      params['screen_class'] = screenClass;
-    }
     return analytics.logEvent(
       name: 'screen_view',
       parameters: params,
