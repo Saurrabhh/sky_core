@@ -6,7 +6,7 @@ abstract interface class AppAnalytics {
   /// Records an event with a [name] and optional [parameters].
   Future<void> trackEvent(
     String name, {
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   });
 
   /// Records a screen view event with a screen [name], optional [screenClass],
@@ -14,7 +14,7 @@ abstract interface class AppAnalytics {
   Future<void> trackScreen(
     String name, {
     String? screenClass,
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   });
 
   /// Associates future telemetry events with a unique [userId].

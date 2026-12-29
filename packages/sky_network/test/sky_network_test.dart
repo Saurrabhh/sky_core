@@ -610,12 +610,12 @@ void main() {
 class _TestAnalytics implements AppAnalytics {
   _TestAnalytics({required this.onTrack});
 
-  final void Function(String name, Map<String, dynamic>? parameters) onTrack;
+  final void Function(String name, Map<String, Object>? parameters) onTrack;
 
   @override
   Future<void> trackEvent(
     String name, {
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) async {
     onTrack(name, parameters);
   }
@@ -624,7 +624,7 @@ class _TestAnalytics implements AppAnalytics {
   Future<void> trackScreen(
     String name, {
     String? screenClass,
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) async {}
 
   @override

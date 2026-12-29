@@ -32,7 +32,7 @@ class AppAnalyticsRegistry implements AppAnalytics {
   @override
   Future<void> trackEvent(
     String name, {
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) async {
     await Future.wait(
       _providers.map(
@@ -48,7 +48,7 @@ class AppAnalyticsRegistry implements AppAnalytics {
   Future<void> trackScreen(
     String name, {
     String? screenClass,
-    Map<String, dynamic>? parameters,
+    Map<String, Object>? parameters,
   }) async {
     await Future.wait(
       _providers.map(
