@@ -2,8 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:sky_notifications/src/models/notification_channel_config.dart';
 
 /// {@template notification_init_options}
-/// Options passed to `PushNotificationService.initialize` and
-/// `LocalNotificationService.initialize`.
+/// Options passed to `NotificationService.initialize`.
 /// {@endtemplate}
 final class NotificationInitOptions extends Equatable {
   /// {@macro notification_init_options}
@@ -50,6 +49,20 @@ final class NotificationInitOptions extends Equatable {
     defaultChannel,
     ...additionalChannels,
   ];
+
+  /// Finds the configured channel for [channelId], falling back to
+  /// [defaultChannel].
+  NotificationChannelConfig resolveChannel(String? channelId) {
+    if (channelId == null) {
+      return defaultChannel;
+    }
+    for (final channel in allChannels) {
+      if (channel.id == channelId) {
+        return channel;
+      }
+    }
+    return defaultChannel;
+  }
 
   @override
   List<Object?> get props => [

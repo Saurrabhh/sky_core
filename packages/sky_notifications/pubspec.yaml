@@ -1,5 +1,5 @@
 name: sky_notifications
-description: Reusable push and local notification contracts, models, failures, and Firebase Cloud Messaging + flutter_local_notifications implementations.
+description: Minimal push and local notification contract, models, failures, and Firebase Cloud Messaging + flutter_local_notifications implementation.
 version: 0.1.0
 repository: https://github.com/Saurrabhh/sky_core/tree/master/packages/sky_notifications
 resolution: workspace
@@ -13,6 +13,6 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter:
     sdk: flutter
-  flutter_local_notifications: '>=20.0.0 <23.0.0'
+  flutter_local_notifications: ^22.3.3
   sky_architecture: ^1.7.2
   sky_permission_handler: ^0.1.0

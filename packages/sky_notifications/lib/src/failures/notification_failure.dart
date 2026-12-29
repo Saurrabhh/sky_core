@@ -10,115 +10,71 @@ sealed class NotificationFailure extends Failure {
     super.code,
   });
 
-  /// {@macro notification_permission_denied_failure}
-  const factory NotificationFailure.permissionDenied({
-    required String message,
-    String? code,
-  }) = NotificationPermissionDeniedFailure._;
-
-  /// {@macro notification_token_unavailable_failure}
-  const factory NotificationFailure.tokenUnavailable({
-    required String message,
-    String? code,
-  }) = NotificationTokenUnavailableFailure._;
-
-  /// {@macro notification_initialization_failure}
+  /// Failure returned when initializing notifications fails.
   const factory NotificationFailure.initializationFailed({
     required String message,
     String? code,
   }) = NotificationInitializationFailure._;
 
-  /// {@macro notification_show_local_failure}
-  const factory NotificationFailure.showLocalFailed({
+  /// Failure returned when notification permission is denied or blocked.
+  const factory NotificationFailure.permissionDenied({
     required String message,
     String? code,
-  }) = NotificationShowLocalFailure._;
+  }) = NotificationPermissionDeniedFailure._;
 
-  /// {@macro notification_topic_subscription_failure}
-  const factory NotificationFailure.topicSubscriptionFailed({
+  /// Failure returned when registering or unregistering the device fails.
+  const factory NotificationFailure.tokenUnavailable({
     required String message,
-    String? topic,
     String? code,
-  }) = NotificationTopicSubscriptionFailure._;
+  }) = NotificationTokenUnavailableFailure._;
 
-  /// {@macro unknown_notification_failure}
+  /// Failure returned when a local notification operation fails.
+  const factory NotificationFailure.operationFailed({
+    required String message,
+    String? code,
+  }) = NotificationOperationFailure._;
+
+  /// Failure returned for unexpected notification errors.
   const factory NotificationFailure.unknown({
     required String message,
     String? code,
   }) = UnknownNotificationFailure._;
 }
 
-/// {@template notification_permission_denied_failure}
-/// Failure returned when a notification operation is blocked by missing OS
-/// notification permission.
-/// {@endtemplate}
-class NotificationPermissionDeniedFailure extends NotificationFailure {
-  /// {@macro notification_permission_denied_failure}
-  const NotificationPermissionDeniedFailure._({
-    required super.message,
-    super.code,
-  });
-}
-
-/// {@template notification_token_unavailable_failure}
-/// Failure returned when retrieving or deleting the push device token fails.
-/// {@endtemplate}
-class NotificationTokenUnavailableFailure extends NotificationFailure {
-  /// {@macro notification_token_unavailable_failure}
-  const NotificationTokenUnavailableFailure._({
-    required super.message,
-    super.code,
-  });
-}
-
-/// {@template notification_initialization_failure}
-/// Failure returned when initializing push or local notification services
-/// fails.
-/// {@endtemplate}
+/// Failure when initializing push or local notification services fails.
 class NotificationInitializationFailure extends NotificationFailure {
-  /// {@macro notification_initialization_failure}
   const NotificationInitializationFailure._({
     required super.message,
     super.code,
   });
 }
 
-/// {@template notification_show_local_failure}
-/// Failure returned when displaying or cancelling a local notification fails.
-/// {@endtemplate}
-class NotificationShowLocalFailure extends NotificationFailure {
-  /// {@macro notification_show_local_failure}
-  const NotificationShowLocalFailure._({
+/// Failure when OS notification permission is denied or unavailable.
+class NotificationPermissionDeniedFailure extends NotificationFailure {
+  const NotificationPermissionDeniedFailure._({
     required super.message,
     super.code,
   });
 }
 
-/// {@template notification_topic_subscription_failure}
-/// Failure returned when subscribing to or unsubscribing from a push topic
-/// fails.
-/// {@endtemplate}
-class NotificationTopicSubscriptionFailure extends NotificationFailure {
-  /// {@macro notification_topic_subscription_failure}
-  const NotificationTopicSubscriptionFailure._({
+/// Failure when registering or unregistering the push registration fails.
+class NotificationTokenUnavailableFailure extends NotificationFailure {
+  const NotificationTokenUnavailableFailure._({
     required super.message,
-    this.topic,
     super.code,
   });
-
-  /// The topic name associated with this failure, if applicable.
-  final String? topic;
-
-  @override
-  List<Object?> get props => [...super.props, topic];
 }
 
-/// {@template unknown_notification_failure}
-/// Failure returned when an unexpected error occurs during a notification
-/// operation.
-/// {@endtemplate}
+/// Failure when displaying or cancelling local notifications fails.
+class NotificationOperationFailure extends NotificationFailure {
+  const NotificationOperationFailure._({
+    required super.message,
+    super.code,
+  });
+}
+
+/// Failure when an unexpected notification error occurs.
 class UnknownNotificationFailure extends NotificationFailure {
-  /// {@macro unknown_notification_failure}
   const UnknownNotificationFailure._({
     required super.message,
     super.code,

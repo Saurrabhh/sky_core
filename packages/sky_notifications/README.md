@@ -1,14 +1,15 @@
 # sky_notifications
 
-Reusable push and local notification package for Sky Core applications, pairing provider-agnostic Clean Architecture contracts with Firebase Cloud Messaging (`firebase_messaging`) and `flutter_local_notifications` implementations.
+Minimal push and local notification package for Sky Core applications, pairing a single Clean Architecture `NotificationService` contract with Firebase Cloud Messaging (`firebase_messaging`) and `flutter_local_notifications`.
 
 ## Features
 
-* **Decoupled Contracts:** `PushNotificationService` and `LocalNotificationService` keep domain/BLoC layers independent of Firebase/local plugin types.
-* **Foreground & Background Handling:** Automatically displays Android foreground heads-up notifications via `LocalNotificationService` when `showForegroundNotifications` is `true`, while relying on APNs foreground presentation on Apple platforms to prevent duplicate banners.
+* **Unified Service (`NotificationService`):** Single contract and `FirebaseNotificationService` implementation handling both push notifications and local OS notification display.
+* **Foreground & Background Handling:** Automatically displays Android foreground heads-up notifications when `showForegroundNotifications` is `true`, while relying on APNs foreground presentation on Apple platforms.
 * **Cold-Launch & Tap Routing:** Normalizes FCM background taps, foreground local notification taps (`onMessageOpenedApp`), and terminated cold launches (`getInitialMessage()`).
+* **Minimal `PushMessage`:** Carries `id`, `title`, `body`, `data`, and `hasNotification`.
 * **Permission Integration:** Delegates notification permission requests to `PermissionHandler` (`sky_permission_handler`) and synchronizes Apple `FirebaseMessaging.requestPermission` settings.
-* **Sealed Failure Hierarchy:** Exhaustive `NotificationFailure` variants (`NotificationPermissionDeniedFailure`, `NotificationTokenUnavailableFailure`, `NotificationInitializationFailure`, `NotificationShowLocalFailure`, `NotificationTopicSubscriptionFailure`, `UnknownNotificationFailure`).
+* **Sealed Failure Hierarchy:** Exhaustive `NotificationFailure` variants (`NotificationInitializationFailure`, `NotificationPermissionDeniedFailure`, `NotificationTokenUnavailableFailure`, `NotificationOperationFailure`, `UnknownNotificationFailure`).
 
 ## Installation
 
@@ -21,7 +22,7 @@ dependencies:
 
 ### Android
 1. Add `<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>` in `android/app/src/main/AndroidManifest.xml`.
-2. Add default channel and icon metadata under `<application>`:
+2. Add default channel, icon, and Firebase Installation ID opt-in metadata under `<application>`:
    ```xml
    <meta-data
        android:name="com.google.firebase.messaging.default_notification_channel_id"
@@ -29,12 +30,16 @@ dependencies:
    <meta-data
        android:name="com.google.firebase.messaging.default_notification_icon"
        android:resource="@drawable/ic_notification" />
+   <meta-data
+       android:name="firebase_messaging_installation_id_enabled"
+       android:value="true" />
    ```
 3. Enable core library desugaring in `android/app/build.gradle` (required by `flutter_local_notifications`).
 
 ### iOS
 1. Enable **Push Notifications** and **Background Modes -> Remote notifications** capabilities in Xcode.
-2. Upload an APNs key (`.p8`) to Firebase Console.
+2. Add `<key>FirebaseMessagingInstallationIdEnabled</key><true/>` in `ios/Runner/Info.plist`.
+3. Upload an APNs key (`.p8`) to Firebase Console.
 
 ## Usage
 
@@ -42,14 +47,11 @@ dependencies:
 import 'package:sky_notifications/sky_notifications.dart';
 import 'package:sky_permission_handler/sky_permission_handler.dart';
 
-const permissionHandler = PermissionHandler();
-final localService = LocalNotificationServiceImpl();
-final pushService = FirebasePushNotificationService(
-  permissionHandler: permissionHandler,
-  localNotificationService: localService,
+final notificationService = FirebaseNotificationService(
+  permissionHandler: const PermissionHandler(),
 );
 
-await pushService.initialize(
+await notificationService.initialize(
   const NotificationInitOptions(
     defaultChannel: NotificationChannelConfig(
       id: 'general',
